@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Aplikasi Manajemen Data Mahasiswa - Multi User</title>
+    <!-- Bootstrap 5 CSS + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --dark: #1a1a2e;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container, .container-fluid {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+        
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 14px 18px;
+        }
+        
+        .btn {
+            border-radius: 50px;
+            padding: 10px 18px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-bottom: 6px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        .btn:active {
+            transform: scale(0.97);
+        }
+        
+        .table-responsive {
+            border-radius: 16px;
+            overflow-x: auto;
+        }
+        
+        .table {
+            min-width: 500px;
+            margin-bottom: 0;
+        }
+        
+        .table thead {
+            background: var(--dark);
+            color: white;
+        }
+        
+        .table th, .table td {
+            padding: 12px 10px;
+            vertical-align: middle;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-left: 42px;
+            border-radius: 50px;
+            height: 48px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+        
+        .list-group-item {
+            padding: 12px 16px;
+            border-left: none;
+            border-right: none;
+            font-weight: 500;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .complexity-badge {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        .complexity-O1 { background: #4caf50; color: white; }
+        .complexity-On { background: #ff9800; color: white; }
+        .complexity-On2 { background: #f44336; color: white; }
+        .complexity-Ologn { background: #2196f3; color: white; }
+        
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            pointer-events: none;
+        }
+        
+        .toast-notification > div {
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .login-container {
+            max-width: 450px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+        
+        .dashboard-container {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 16px;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        
+        .navbar {
+            border-radius: 20px;
+            padding: 10px 16px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-content {
+            border-radius: 28px;
+        }
+        
+        @media (max-width: 768px) {
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+            .stat-number {
+                font-size: 1.5rem;
+            }
+            .table th, .table td {
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+            .action-buttons {
+                display: flex;
+                gap: 5px;
+            }
+            .action-buttons .btn {
+                width: auto;
+                margin-bottom: 0;
+            }
+        }
+        
+        .footer-info {
+            text-align: center;
+            padding: 15px;
+            color: white;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .guest-mode {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+        
+        .demo-account {
+            font-size: 12px;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="loading" id="loading">
+    <i class="fas fa-spinner fa-spin me-2"></i> Memproses...
+</div>
+
+<div class="toast-notification" id="toast"></div>
+
+<!-- Login Container -->
+<div id="loginContainer" class="container">
+    <div class="login-container">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header text-center">
+                <h3><i class="fas fa-graduation-cap me-2"></i>Manajemen Data Mahasiswa</h3>
+                <p class="mb-0 small">Silakan login untuk melanjutkan</p>
+            </div>
+            <div class="card-body p-4">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" class="form-control" id="loginUsername" required placeholder="Masukkan username">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required placeholder="Masukkan password">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-success w-50" data-bs-toggle="modal" data-bs-target="#registerModal">
+                            <i class="fas fa-user-plus me-2"></i>Daftar
+                        </button>
+                        <button type="button" class="btn btn-outline-info w-50" onclick="guestLogin()">
+                            <i class="fas fa-door-open me-2"></i>Tamu
+                        </button>
+                    </div>
+                </form>
+                <div class="demo-account text-center">
+                    <small><i class="fas fa-info-circle"></i> Demo akun: <strong>admin</strong> / <strong>admin123</strong></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Container -->
+<div id="dashboardContainer" class="dashboard-container">
+    <div class="container-fluid py-2">
+        <nav class="navbar navbar-dark bg-dark rounded-4 mb-3 shadow-sm">
+            <div class="container-fluid flex-wrap">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-graduation-cap me-2"></i>Sistem Informasi Mahasiswa
+                </a>
+                <div class="d-flex mt-2 mt-sm-0 align-items-center gap-2">
+                    <span class="navbar-text small">
+                        <i class="fas fa-user-circle"></i> <span id="currentUser">User</span>
+                        <span id="userRoleBadge" class="badge bg-info ms-1"></span>
+                    </span>
+                    <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="row g-3">
+            <div class="col-12 col-md-4 col-lg-3">
+                <div class="card shadow-sm">
+                    <div class="card-header py-2">
+                        <h5 class="mb-0"><i class="fas fa-bars me-2"></i>Menu Utama</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <button class="list-group-item list-group-item-action" onclick="showSection('input')">
+                            <i class="fas fa-plus-circle text-success me-3 fa-fw"></i> Input Mahasiswa
+                        </button>
+                        <button class="list-group-item list-group-item-action" onclick="showSection('list')">
+                            <i class="fas fa-list text-primary me-3 fa-fw"></i> Daftar Mahasiswa
+                        </button>
+                        <button class="list-group-item list-group-item-action" onclick="showSection('search')">
+                            <i class="fas fa-search text-info me-3 fa-fw"></i> Cari Mahasiswa
+                        </button>
+                        <button class="list-group-item list-group-item-action" onclick="showSection('sort')">
+                            <i class="fas fa-sort-amount-down text-warning me-3 fa-fw"></i> Urutkan Data
+                        </button>
+                        <button class="list-group-item list-group-item-action" onclick="showSection('complexity')">
+                            <i class="fas fa-chart-line text-danger me-3 fa-fw"></i> Time Complexity
+                        </button>
+                        <button class="list-group-item list-group-item-action" onclick="showSection('backup')">
+                            <i class="fas fa-database text-secondary me-3 fa-fw"></i> Backup & Restore
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card mt-3 shadow-sm">
+                    <div class="card-header py-2">
+                        <h5 class="mb-0"><i class="fas fa-chart-simple me-2"></i>Statistik</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="stat-card bg-light">
+                                    <div class="stat-number" id="totalMahasiswa">0</div>
+                                    <div class="small">Total Mahasiswa</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-card bg-light">
+                                    <div class="stat-number" id="totalJurusan">0</div>
+                                    <div class="small">Total Jurusan</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3 shadow-sm">
+                    <div class="card-header py-2">
+                        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Info</h5>
+                    </div>
+                    <div class="card-body">
+                        <small class="text-muted">
+                            <i class="fas fa-database"></i> Data tersimpan otomatis<br>
+                            <i class="fas fa-users"></i> Support Multi User<br>
+                            <i class="fas fa-chart-line"></i> Visualisasi Algoritma
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-md-8 col-lg-9">
+                <div id="sectionInput" class="content-section">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-user-graduate me-2"></i>Input Data Mahasiswa Baru</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="mahasiswaForm">
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">NIM <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="nim" required placeholder="10 digit angka" maxlength="10">
+                                        <small class="text-muted">Contoh: 2022001001 (10 digit angka)</small>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="nama" required placeholder="Nama lengkap">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                                        <input type="email" class="form-control" id="email" required placeholder="email@domain.com">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Jurusan <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="jurusan" required>
+                                            <option value="">Pilih Jurusan</option>
+                                            <option>Teknik Informatika</option>
+                                            <option>Sistem Informasi</option>
+                                            <option>Teknik Komputer</option>
+                                            <option>Manajemen Informatika</option>
+                                            <option>Teknik Elektro</option>
+                                            <option>Data Science</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2 mt-4 flex-wrap">
+                                    <button type="submit" class="btn btn-success flex-grow-1"><i class="fas fa-save me-2"></i>Simpan Data</button>
+                                    <button type="reset" class="btn btn-secondary flex-grow-1"><i class="fas fa-undo me-2"></i>Reset</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="sectionList" class="content-section" style="display:none;">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                            <h5 class="mb-0"><i class="fas fa-table me-2"></i>Daftar Mahasiswa</h5>
+                            <div class="mt-2 mt-sm-0">
+                                <button class="btn btn-sm btn-primary" onclick="refreshTable()"><i class="fas fa-refresh"></i> Refresh</button>
+                            </div>
+                        </div>
+                        <div class="card-body p-2 p-md-3">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle" id="mahasiswaTable">
+                                    <thead>
+                                        <tr><th>No</th><th>NIM</th><th>Nama</th><th>Jurusan</th><th>Email</th><th>Aksi</th></tr>
+                                    </thead>
+                                    <tbody id="mahasiswaTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="sectionSearch" class="content-section" style="display:none;">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-search me-2"></i>Cari Mahasiswa</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="search-box">
+                                        <i class="fas fa-search"></i>
+                                        <input type="text" class="form-control" id="searchInput" placeholder="Cari berdasarkan NIM atau Nama...">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <select class="form-select" id="searchAlgorithm">
+                                        <option value="sequential">Sequential Search (O(n))</option>
+                                        <option value="linear">Linear Search (O(n))</option>
+                                        <option value="binary">Binary Search (O(log n))</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <button class="btn btn-primary w-100" onclick="searchMahasiswa()"><i class="fas fa-search me-2"></i>Cari Sekarang</button>
+                                </div>
+                            </div>
+                            <div id="searchResult" class="mt-4"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="sectionSort" class="content-section" style="display:none;">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-sort me-2"></i>Urutkan Data Mahasiswa</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label">Algoritma Sorting</label>
+                                    <select class="form-select" id="sortAlgorithm">
+                                        <option value="bubble">Bubble Sort - O(n²)</option>
+                                        <option value="insertion">Insertion Sort - O(n²)</option>
+                                        <option value="quick">Quick Sort - O(n log n)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label">Urutkan Berdasarkan</label>
+                                    <select class="form-select" id="sortBy">
+                                        <option value="nim">NIM</option>
+                                        <option value="nama">Nama</option>
+                                        <option value="jurusan">Jurusan</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button class="btn btn-warning w-100" onclick="sortMahasiswa()"><i class="fas fa-sort-amount-down me-2"></i>Urutkan Sekarang</button>
+                                </div>
+                            </div>
+                            <div id="sortResult" class="mt-4"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="sectionComplexity" class="content-section" style="display:none;">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Estimasi Time Complexity</h5>
+                        </div>
+                        <div class="card-body" id="complexityInfo"></div>
+                    </div>
+                </div>
+                
+                <div id="sectionBackup" class="content-section" style="display:none;">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-database me-2"></i>Backup & Restore Data</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle"></i> Export data ke file
+                                    </div>
+                                    <button class="btn btn-success w-100 mb-2" onclick="exportToJSON()">
+                                        <i class="fas fa-download me-2"></i>Export ke JSON
+                                    </button>
+                                    <button class="btn btn-primary w-100" onclick="exportToCSV()">
+                                        <i class="fas fa-file-csv me-2"></i>Export ke CSV
+                                    </button>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle"></i> Restore akan mengganti semua data
+                                    </div>
+                                    <input type="file" class="form-control mb-2" id="importFile" accept=".json">
+                                    <button class="btn btn-danger w-100" onclick="importFromJSON()">
+                                        <i class="fas fa-upload me-2"></i>Import dari JSON
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-info">
+            <small><i class="fas fa-database"></i> Database Local Storage | <i class="fas fa-users"></i> Multi User Support | <i class="fas fa-chart-line"></i> Visualisasi Algoritma</small>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Registrasi -->
+<div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Registrasi Akun Baru</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="regUsername" required placeholder="Minimal 3 karakter">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="regPassword" required placeholder="Minimal 4 karakter">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Konfirmasi Password</label>
+                        <input type="password" class="form-control" id="regConfirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-success" onclick="register()">Registrasi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Data Mahasiswa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editNim">
+                    <div class="mb-3">
+                        <label class="form-label">Nama</label>
+                        <input type="text" class="form-control" id="editNama" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jurusan</label>
+                        <select class="form-select" id="editJurusan" required>
+                            <option>Teknik Informatika</option>
+                            <option>Sistem Informasi</option>
+                            <option>Teknik Komputer</option>
+                            <option>Manajemen Informatika</option>
+                            <option>Teknik Elektro</option>
+                            <option>Data Science</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="updateMahasiswa()">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Data Global
+    let mahasiswaList = [];
+    let currentUser = null;
+    let allUsers = [];
+
+    // Inisialisasi Data
+    function initData() {
+        // Load data mahasiswa
+        const storedMahasiswa = localStorage.getItem('mahasiswa_db');
+        if (storedMahasiswa) {
+            try {
+                mahasiswaList = JSON.parse(storedMahasiswa);
+            } catch(e) {
+                mahasiswaList = [];
+            }
+        }
+        
+        if (!mahasiswaList || mahasiswaList.length === 0) {
+            mahasiswaList = [
+                { nim: "2022001001", nama: "Ahmad Wijaya", email: "ahmad@student.com", jurusan: "Teknik Informatika" },
+                { nim: "2022001002", nama: "Budi Santoso", email: "budi@student.com", jurusan: "Sistem Informasi" },
+                { nim: "2022001003", nama: "Citra Dewi", email: "citra@student.com", jurusan: "Teknik Komputer" },
+                { nim: "2022001004", nama: "Dian Permata", email: "dian@student.com", jurusan: "Manajemen Informatika" },
+                { nim: "2022001005", nama: "Eko Prasetyo", email: "eko@student.com", jurusan: "Teknik Informatika" }
+            ];
+            saveData();
+        }
+        
+        // Load users
+        const storedUsers = localStorage.getItem('users_db');
+        if (storedUsers) {
+            try {
+                allUsers = JSON.parse(storedUsers);
+            } catch(e) {
+                allUsers = [];
+            }
+        }
+        
+        if (!allUsers || allUsers.length === 0) {
+            allUsers = [
+                { username: "admin", password: "admin123" },
+                { username: "user1", password: "user123" },
+                { username: "user2", password: "user123" }
+            ];
+            localStorage.setItem('users_db', JSON.stringify(allUsers));
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('mahasiswa_db', JSON.stringify(mahasiswaList));
+        updateStats();
+        if (document.getElementById('sectionList').style.display !== 'none') {
+            refreshTable();
+        }
+    }
+
+    function showLoading() {
+        document.getElementById('loading').style.display = 'flex';
+    }
+
+    function hideLoading() {
+        document.getElementById('loading').style.display = 'none';
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const bgColor = type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#ff9800';
+        const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
+        toast.innerHTML = `<div style="background: ${bgColor}; color: white; padding: 12px 20px; border-radius: 60px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+            <i class="fas fa-${icon} me-2"></i>${message}
+        </div>`;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // Cek izin edit (Guest tidak bisa edit)
+    function canEdit() {
+        if (currentUser === 'Guest') {
+            showToast('Mode Tamu: Anda hanya dapat melihat data!', 'error');
+            return false;
+        }
+        return true;
+    }
+
+    // CRUD Operations
+    function tambahMahasiswa(nim, nama, email, jurusan) {
+        if (!canEdit()) return false;
+        
+        try {
+            if (!/^\d{10}$/.test(nim)) throw new Error('NIM harus 10 digit angka!');
+            if (nama.trim().length < 3) throw new Error('Nama minimal 3 karakter!');
+            if (!email.includes('@') || !email.includes('.')) throw new Error('Email tidak valid!');
+            if (!jurusan) throw new Error('Pilih jurusan!');
+            
+            if (mahasiswaList.some(m => m.nim === nim)) throw new Error('NIM sudah terdaftar!');
+            
+            mahasiswaList.push({ nim: nim.trim(), nama: nama.trim(), email: email.trim(), jurusan });
+            saveData();
+            showToast('Data berhasil disimpan!');
+            return true;
+        } catch (error) {
+            showToast(error.message, 'error');
+            return false;
+        }
+    }
+
+    function editMahasiswa(nim) {
+        if (!canEdit()) return;
+        
+        const mhs = mahasiswaList.find(m => m.nim === nim);
+        if (mhs) {
+            document.getElementById('editNim').value = nim;
+            document.getElementById('editNama').value = mhs.nama;
+            document.getElementById('editEmail').value = mhs.email;
+            document.getElementById('editJurusan').value = mhs.jurusan;
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+    }
+
+    function updateMahasiswa() {
+        if (!canEdit()) return;
+        
+        try {
+            const nim = document.getElementById('editNim').value;
+            const index = mahasiswaList.findIndex(m => m.nim === nim);
+            if (index !== -1) {
+                const newNama = document.getElementById('editNama').value.trim();
+                const newEmail = document.getElementById('editEmail').value.trim();
+                const newJurusan = document.getElementById('editJurusan').value;
+                
+                if (newNama.length < 3) throw new Error('Nama minimal 3 karakter!');
+                if (!newEmail.includes('@') || !newEmail.includes('.')) throw new Error('Email tidak valid!');
+                
+                mahasiswaList[index] = {
+                    ...mahasiswaList[index],
+                    nama: newNama,
+                    email: newEmail,
+                    jurusan: newJurusan
+                };
+                saveData();
+                showToast('Data berhasil diupdate!');
+                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            }
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    }
+
+    function hapusMahasiswa(nim) {
+        if (!canEdit()) return;
+        
+        if (confirm('Yakin ingin menghapus data ini?')) {
+            mahasiswaList = mahasiswaList.filter(m => m.nim !== nim);
+            saveData();
+            showToast('Data berhasil dihapus!');
+        }
+    }
+
+    function updateStats() {
+        const totalSpan = document.getElementById('totalMahasiswa');
+        const jurusanSpan = document.getElementById('totalJurusan');
+        if (totalSpan) totalSpan.textContent = mahasiswaList.length;
+        if (jurusanSpan) {
+            const uniqueJurusan = new Set(mahasiswaList.map(m => m.jurusan));
+            jurusanSpan.textContent = uniqueJurusan.size;
+        }
+    }
+
+    function refreshTable() {
+        const tbody = document.getElementById('mahasiswaTableBody');
+        if (!tbody) return;
+        
+        tbody.innerHTML = '';
+        const isGuest = currentUser === 'Guest';
+        
+        mahasiswaList.forEach((mhs, index) => {
+            const row = tbody.insertRow();
+            row.insertCell(0).textContent = index + 1;
+            row.insertCell(1).textContent = mhs.nim;
+            row.insertCell(2).textContent = mhs.nama;
+            row.insertCell(3).textContent = mhs.jurusan;
+            row.insertCell(4).textContent = mhs.email;
+            
+            if (isGuest) {
+                row.insertCell(5).innerHTML = `<span class="text-muted small"><i class="fas fa-lock"></i> readonly</span>`;
+            } else {
+                row.insertCell(5).innerHTML = `
+                    <div class="action-buttons">
+                        <button class="btn btn-sm btn-warning" onclick="editMahasiswa('${mhs.nim}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="hapusMahasiswa('${mhs.nim}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    function showSection(section) {
+        const sections = ['input', 'list', 'search', 'sort', 'complexity', 'backup'];
+        sections.forEach(s => {
+            const el = document.getElementById(`section${s.charAt(0).toUpperCase() + s.slice(1)}`);
+            if (el) el.style.display = 'none';
+        });
+        document.getElementById(`section${section.charAt(0).toUpperCase() + section.slice(1)}`).style.display = 'block';
+        
+        if (section === 'list') refreshTable();
+        if (section === 'complexity') displayComplexity();
+    }
+
+    // Search Algorithms
+    function searchMahasiswa() {
+        const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+        const algorithm = document.getElementById('searchAlgorithm').value;
+        const resultDiv = document.getElementById('searchResult');
+        
+        if (!keyword) {
+            resultDiv.innerHTML = '<div class="alert alert-warning">Masukkan kata kunci pencarian!</div>';
+            return;
+        }
+        
+        let startTime = performance.now();
+        let results = [];
+        let steps = 0;
+        
+        if (algorithm === 'sequential') {
+            // Sequential search (partial match)
+            for (let i = 0; i < mahasiswaList.length; i++) {
+                steps++;
+                if (mahasiswaList[i].nim.toLowerCase().includes(keyword) ||
+                    mahasiswaList[i].nama.toLowerCase().includes(keyword)) {
+                    results.push(mahasiswaList[i]);
+                }
+            }
+        } else if (algorithm === 'linear') {
+            // Linear search exact match
+            const isNimSearch = /^\d+$/.test(keyword);
+            for (let i = 0; i < mahasiswaList.length; i++) {
+                steps++;
+                if (isNimSearch) {
+                    if (mahasiswaList[i].nim === keyword) {
+                        results.push(mahasiswaList[i]);
+                        break;
+                    }
+                } else {
+                    if (mahasiswaList[i].nama.toLowerCase() === keyword) {
+                        results.push(mahasiswaList[i]);
+                        break;
+                    }
+                }
+            }
+        } else if (algorithm === 'binary') {
+            // Binary search (exact match, need sorted data)
+            const isNimSearch = /^\d+$/.test(keyword);
+            const searchKey = isNimSearch ? 'nim' : 'nama';
+            
+            // Sort data for binary search
+            let sorted = [...mahasiswaList].sort((a, b) => 
+                String(a[searchKey]).localeCompare(String(b[searchKey]))
+            );
+            
+            let low = 0, high = sorted.length - 1;
+            while (low <= high) {
+                steps++;
+                let mid = Math.floor((low + high) / 2);
+                let val = String(sorted[mid][searchKey]).toLowerCase();
+                if (val === keyword) {
+                    results.push(sorted[mid]);
+                    break;
+                } else if (val < keyword) {
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+        }
+        
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        if (results.length > 0) {
+            let html = `<div class="alert alert-success">✅ Ditemukan ${results.length} data | Langkah: ${steps} | Waktu: ${timeMs} ms</div>`;
+            results.forEach(r => {
+                html += `<div class="card mb-2 p-3">
+                    <strong>${r.nama}</strong><br>
+                    NIM: ${r.nim} | Jurusan: ${r.jurusan}<br>
+                    Email: ${r.email}
+                </div>`;
+            });
+            resultDiv.innerHTML = html;
+        } else {
+            resultDiv.innerHTML = `<div class="alert alert-danger">❌ Data tidak ditemukan! (${steps} langkah, ${timeMs} ms)</div>`;
+        }
+    }
+
+    // Sorting Algorithms
+    function sortMahasiswa() {
+        const algorithm = document.getElementById('sortAlgorithm').value;
+        const sortBy = document.getElementById('sortBy').value;
+        const resultDiv = document.getElementById('sortResult');
+        
+        let arr = [...mahasiswaList];
+        let comparisons = 0;
+        let startTime = performance.now();
+        
+        if (algorithm === 'bubble') {
+            for (let i = 0; i < arr.length - 1; i++) {
+                for (let j = 0; j < arr.length - i - 1; j++) {
+                    comparisons++;
+                    if (String(arr[j][sortBy]) > String(arr[j + 1][sortBy])) {
+                        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                    }
+                }
+            }
+        } else if (algorithm === 'insertion') {
+            for (let i = 1; i < arr.length; i++) {
+                let curr = arr[i];
+                let j = i - 1;
+                while (j >= 0 && String(arr[j][sortBy]) > String(curr[sortBy])) {
+                    comparisons++;
+                    arr[j + 1] = arr[j];
+                    j--;
+                }
+                comparisons++;
+                arr[j + 1] = curr;
+            }
+        } else if (algorithm === 'quick') {
+            const quickSort = (array) => {
+                if (array.length <= 1) return array;
+                const pivot = array[array.length - 1];
+                const left = [], right = [];
+                for (let i = 0; i < array.length - 1; i++) {
+                    comparisons++;
+                    if (String(array[i][sortBy]) <= String(pivot[sortBy])) {
+                        left.push(array[i]);
+                    } else {
+                        right.push(array[i]);
+                    }
+                }
+                return [...quickSort(left), pivot, ...quickSort(right)];
+            };
+            arr = quickSort(arr);
+        }
+        
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        const complexity = algorithm === 'quick' ? 'O(n log n)' : 'O(n²)';
+        
+        let html = `<div class="alert alert-info mb-3">
+            📊 Hasil Sorting (${algorithm.toUpperCase()})<br>
+            Perbandingan: ${comparisons} | Waktu: ${timeMs} ms | Kompleksitas: ${complexity}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead class="table-dark">
+                    <tr><th>No</th><th>NIM</th><th>Nama</th><th>Jurusan</th></tr>
+                </thead>
+                <tbody>`;
+        
+        arr.slice(0, 50).forEach((item, idx) => {
+            html += `<tr>
+                <td>${idx + 1}</td>
+                <td>${item.nim}</td>
+                <td>${item.nama}</td>
+                <td>${item.jurusan}</td>
+            </tr>`;
+        });
+        
+        if (arr.length > 50) {
+            html += `<tr><td colspan="4" class="text-center text-muted">... dan ${arr.length - 50} data lainnya</td></tr>`;
+        }
+        
+        html += `</tbody>点心</div>`;
+        resultDiv.innerHTML = html;
+        showToast(`Sorting selesai! ${comparisons} perbandingan`, 'success');
+    }
+
+    function displayComplexity() {
+        const n = mahasiswaList.length;
+        const logN = n > 0 ? Math.log2(n).toFixed(2) : 0;
+        
+        document.getElementById('complexityInfo').innerHTML = `
+            <div class="alert alert-primary"><strong>📊 Jumlah data (n) = ${n}</strong></div>
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr><th>Operasi</th><th>Algoritma</th><th>Kompleksitas</th><th>Estimasi Langkah</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Pencarian</td>
+                        <td>Linear/Sequential Search</td>
+                        <td><span class="complexity-badge complexity-On">O(n)</span></td>
+                        <td>~ ${n} langkah</td>
+                    </tr>
+                    <tr>
+                        <td>Pencarian</td>
+                        <td>Binary Search</td>
+                        <td><span class="complexity-badge complexity-Ologn">O(log n)</span></td>
+                        <td>~ ${logN} langkah</td>
+                    </tr>
+                    <tr>
+                        <td>Pengurutan</td>
+                        <td>Bubble/Insertion Sort</td>
+                        <td><span class="complexity-badge complexity-On2">O(n²)</span></td>
+                        <td>~ ${(n * n).toLocaleString()} langkah</td>
+                    </tr>
+                    <tr>
+                        <td>Pengurutan</td>
+                        <td>Quick Sort</td>
+                        <td><span class="complexity-badge complexity-Ologn">O(n log n)</span></td>
+                        <td>~ ${(n * parseFloat(logN)).toFixed(0)} langkah</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="alert alert-secondary mt-3">
+                <strong>📝 Keterangan:</strong><br>
+                • O(1) - Konstan (tercepat)<br>
+                • O(log n) - Logaritmik (sangat cepat)<br>
+                • O(n) - Linear (cepat)<br>
+                • O(n²) - Kuadratik (lambat untuk data besar)
+            </div>
+        `;
+    }
+
+    // Backup Functions
+    function exportToJSON() {
+        const data = JSON.stringify(mahasiswaList, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mahasiswa_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Data berhasil diekspor ke JSON!');
+    }
+
+    function exportToCSV() {
+        const headers = ['NIM', 'Nama', 'Email', 'Jurusan'];
+        const rows = [headers.join(',')];
+        mahasiswaList.forEach(m => {
+            rows.push([m.nim, m.nama, m.email, m.jurusan].map(c => `"${c.replace(/"/g, '""')}"`).join(','));
+        });
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mahasiswa_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Data berhasil diekspor ke CSV!');
+    }
+
+    function importFromJSON() {
+        if (!canEdit()) return;
+        
+        const file = document.getElementById('importFile').files[0];
+        if (!file) {
+            showToast('Pilih file JSON terlebih dahulu!', 'error');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (Array.isArray(data)) {
+                    // Validasi struktur data
+                    const isValid = data.every(item => 
+                        item.nim && item.nama && item.email && item.jurusan
+                    );
+                    if (!isValid) throw new Error('Format data tidak lengkap');
+                    
+                    mahasiswaList = data;
+                    saveData();
+                    showToast(`Berhasil import ${data.length} data!`);
+                    document.getElementById('importFile').value = '';
+                    refreshTable();
+                } else {
+                    throw new Error('Format tidak sesuai (bukan array)');
+                }
+            } catch (error) {
+                showToast('File JSON tidak valid! ' + error.message, 'error');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // Authentication
+    function register() {
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirmPassword').value;
+        
+        try {
+            if (username.length < 3) throw new Error('Username minimal 3 karakter!');
+            if (password.length < 4) throw new Error('Password minimal 4 karakter!');
+            if (password !== confirm) throw new Error('Password tidak cocok!');
+            if (allUsers.some(u => u.username === username)) throw new Error('Username sudah terdaftar!');
+            
+            allUsers.push({ username, password });
+            localStorage.setItem('users_db', JSON.stringify(allUsers));
+            
+            showToast('Registrasi berhasil! Silakan login.');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
+            if (modal) modal.hide();
+            document.getElementById('registerForm').reset();
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    }
+
+    function login() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        
+        const user = allUsers.find(u => u.username === username && u.password === password);
+        
+        if (user) {
+            currentUser = username;
+            localStorage.setItem('currentUser', username);
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboardContainer').style.display = 'block';
+            document.getElementById('currentUser').textContent = username;
+            document.getElementById('userRoleBadge').textContent = 'User';
+            showToast(`Selamat datang, ${username}!`);
+            updateStats();
+            refreshTable();
+            document.getElementById('loginForm').reset();
+        } else {
+            showToast('Username atau password salah!', 'error');
+        }
+    }
+    
+    function guestLogin() {
+        currentUser = 'Guest';
+        localStorage.setItem('currentUser', 'Guest');
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('dashboardContainer').style.display = 'block';
+        document.getElementById('currentUser').textContent = 'Guest';
+        document.getElementById('userRoleBadge').textContent = 'Read Only';
+        document.getElementById('userRoleBadge').style.backgroundColor = '#6c757d';
+        showToast('Selamat datang, Guest! (Mode Baca - tidak dapat mengedit data)');
+        updateStats();
+        refreshTable();
+    }
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        document.getElementById('loginContainer').style.display = 'block';
+        document.getElementById('dashboardContainer').style.display = 'none';
+        document.getElementById('loginForm').reset();
+        showToast('Anda telah logout.');
+    }
+
+    function checkAutoLogin() {
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            if (savedUser === 'Guest') {
+                guestLogin();
+            } else if (allUsers.some(u => u.username === savedUser)) {
+                currentUser = savedUser;
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboardContainer').style.display = 'block';
+                document.getElementById('currentUser').textContent = savedUser;
+                document.getElementById('userRoleBadge').textContent = 'User';
+                updateStats();
+                refreshTable();
+            } else {
+                localStorage.removeItem('currentUser');
+            }
+        }
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+        initData();
+        
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                login();
+            });
+        }
+        
+        const mahasiswaForm = document.getElementById('mahasiswaForm');
+        if (mahasiswaForm) {
+            mahasiswaForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const success = tambahMahasiswa(
+                    document.getElementById('nim').value,
+                    document.getElementById('nama').value,
+                    document.getElementById('email').value,
+                    document.getElementById('jurusan').value
+                );
+                if (success) {
+                    e.target.reset();
+                    showSection('list');
+                }
+            });
+        }
+        
+        checkAutoLogin();
+    });
+</script>
+</body>
+</html>
